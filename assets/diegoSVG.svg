@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 380" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="55%" stop-color="#1e1b4b"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="100%" stop-color="#6366f1"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="50%" cy="35%" r="60%">
+      <stop offset="0%" stop-color="#6366f1" stop-opacity="0.55"/>
+      <stop offset="70%" stop-color="#22d3ee" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="blur" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="8"/>
+    </filter>
+  </defs>
+  <rect width="320" height="380" rx="28" fill="url(#bg)"/>
+  <ellipse cx="220" cy="90" rx="90" ry="70" fill="url(#glow)" filter="url(#blur)"/>
+  <rect x="16" y="16" width="288" height="348" rx="22" stroke="url(#rim)" stroke-width="2" opacity="0.85"/>
+  <!-- Stylized figure -->
+  <ellipse cx="160" cy="118" rx="52" ry="58" fill="#1c1917"/>
+  <path d="M108 118c0-38 24-62 52-62s52 24 52 62v14c0 28-22 48-52 48s-52-20-52-48v-14z" fill="#292524"/>
+  <ellipse cx="160" cy="108" rx="44" ry="48" fill="#d6d3d1"/>
+  <!-- Cap -->
+  <path d="M118 88c8-36 88-36 96 0 4 18-10 26-48 26s-52-8-48-26z" fill="#0c0a09"/>
+  <path d="M116 92h88v12c-14 10-66 10-88 0v-12z" fill="#1e293b"/>
+  <!-- Glasses -->
+  <rect x="118" y="102" width="36" height="22" rx="6" stroke="#22d3ee" stroke-width="2.5" fill="rgba(34,211,238,0.12)"/>
+  <rect x="166" y="102" width="36" height="22" rx="6" stroke="#22d3ee" stroke-width="2.5" fill="rgba(34,211,238,0.12)"/>
+  <path d="M154 113h12" stroke="#22d3ee" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M132 118h8M182 118h8" stroke="#6366f1" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+  <!-- Jacket -->
+  <path d="M88 190c12-44 144-44 156 0v120H88V190z" fill="#1e3a5f"/>
+  <path d="M118 188h84v132h-84V188z" fill="#0f172a"/>
+  <!-- Hand gesture -->
+  <ellipse cx="218" cy="168" rx="22" ry="18" fill="#d6d3d1" opacity="0.95"/>
+  <ellipse cx="104" cy="198" rx="18" ry="16" fill="#d6d3d1" opacity="0.85"/>
+  <!-- Scan lines hint -->
+  <path d="M40 300h240" stroke="#22d3ee" stroke-opacity="0.15" stroke-width="1"/>
+  <path d="M56 318h208" stroke="#6366f1" stroke-opacity="0.12" stroke-width="1"/>
+</svg>

@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Oscura Narrativa — Prototipo iOS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;600;700;800&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            oscura: {
+              base: '#000000',
+              cian: '#2861E6',
+              purple: '#A74CF4',
+              deep: '#5007CF',
+              focus: '#1FF071',
+            },
+          },
+          fontFamily: {
+            sans: ['Poppins', 'system-ui', 'sans-serif'],
+            display: ['Orbitron', 'sans-serif'],
+            body: ['Poppins', 'sans-serif'],
+          },
+          boxShadow: {
+            'neon-purple': '0 0 24px rgba(167, 76, 244, 0.35), 0 0 48px rgba(80, 7, 207, 0.15)',
+            'neon-cian': '0 0 20px rgba(40, 97, 230, 0.4), 0 0 36px rgba(167, 76, 244, 0.12)',
+            'neon-focus': '0 0 28px rgba(31, 240, 113, 0.45)',
+            glass: 'inset 0 1px 0 rgba(255,255,255,0.06)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --black-base: #000000;
+      --cian-light: #2861E6;
+      --purple-main: #a74cf4;
+      --purple-deep: #5007cf;
+      --green-focus: #1ff071;
+      /* ui_bg: ASSETS.ui_bg → --asset-ui-bg-layer */
+      --asset-ui-bg-layer: none;
+      --font-display: 'Orbitron', ui-sans-serif, system-ui, sans-serif;
+      --font-body: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+    }
+
+    html {
+      font-family: var(--font-body);
+    }
+
+    body {
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-feature-settings: 'kern' 1;
+    }
+
+    /* Títulos globales: Orbitron + tracking cyber */
+    /* Orbitron: encabezados y UI tecnológica (+ tracking cyber) */
+    h1, h2, h3, h4, h5, h6 {
+      font-family: var(--font-display);
+      letter-spacing: 0.08em;
+      line-height: 1.22;
+    }
+
+    .font-display {
+      font-family: var(--font-display);
+      letter-spacing: 0.1em;
+      line-height: 1.26;
+    }
+
+    /* Poppins: cuerpo, chat, menús (Regular 400 / Medium 500 / Semibold 600) */
+    .font-body {
+      letter-spacing: 0.02em;
+      line-height: 1.6;
+    }
+
+    .noise-overlay {
+      pointer-events: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      opacity: 0.035;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    .chat-spacer {
+      height: 70px; /* Ajusta este valor según qué tan alto sea tu chat */
+      width: 100%;
+      flex-shrink: 0;
+      pointer-events: none;
+    }
+
+    .homespace{
+      padding-bottom: 70px;
+    }
+
+    /* Fondo: negro + malla morado / cian / profundo */
+    .mesh-bg {
+      background-color: var(--black-base);
+      background-image:
+        var(--asset-ui-bg-layer),
+        radial-gradient(ellipse 110% 90% at 50% -15%, rgba(167, 76, 244, 0.42), transparent 52%),
+        radial-gradient(ellipse 85% 65% at 95% 40%, rgba(80, 7, 207, 0.38), transparent 48%),
+        radial-gradient(ellipse 75% 55% at 5% 95%, rgba(40, 97, 230, 0.22), transparent 52%);
+      background-size: cover, auto, auto, auto;
+      background-position: center, center, center, center;
+      background-repeat: no-repeat;
+    }
+
+    .asset-slot__img {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .asset-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: #111827;
+      color: #64748b;
+      font-family: var(--font-body);
+      font-size: 10px;
+      line-height: 1.3;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-align: center;
+      padding: 0.75rem;
+      border: 1px dashed rgba(167, 76, 244, 0.45);
+      box-shadow: inset 0 0 22px rgba(40, 97, 230, 0.08);
+    }
+
+    .glass-panel {
+      background: rgba(0, 0, 0, 0.52);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(167, 76, 244, 0.35);
+      box-shadow:
+        0 0 26px rgba(167, 76, 244, 0.18),
+        0 0 36px rgba(40, 97, 230, 0.08),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .glass-panel-violet {
+      border-color: rgba(40, 97, 230, 0.38);
+      box-shadow:
+        0 0 26px rgba(80, 7, 207, 0.22),
+        0 0 24px rgba(167, 76, 244, 0.12),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    /* Tarjetas hub: vidrio + borde neón morado→cian */
+    .hub-card {
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(167, 76, 244, 0.38);
+      box-shadow:
+        0 0 28px rgba(167, 76, 244, 0.2),
+        0 0 44px rgba(40, 97, 230, 0.06),
+        inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .neon-interactive {
+      transition: box-shadow 0.28s ease, border-color 0.28s ease, transform 0.18s ease, filter 0.28s ease;
+    }
+
+    .neon-interactive:hover {
+      border-color: rgba(40, 97, 230, 0.65);
+      box-shadow:
+        0 0 32px rgba(167, 76, 244, 0.38),
+        0 0 52px rgba(40, 97, 230, 0.22),
+        0 0 14px rgba(31, 240, 113, 0.18),
+        inset 0 0 20px rgba(167, 76, 244, 0.06);
+    }
+
+    .neon-interactive:active {
+      transform: scale(0.985);
+    }
+
+    /* CTA críticos: solo verde focus */
+    .cta-green {
+      font-family: var(--font-display);
+      background: var(--green-focus);
+      color: var(--black-base);
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      box-shadow: 0 0 26px rgba(31, 240, 113, 0.55), 0 0 40px rgba(167, 76, 244, 0.12);
+      transition: box-shadow 0.28s ease, transform 0.18s ease, filter 0.28s ease;
+    }
+
+    .cta-green:hover {
+      box-shadow:
+        0 0 38px rgba(31, 240, 113, 0.72),
+        0 0 28px rgba(167, 76, 244, 0.28),
+        0 0 22px rgba(40, 97, 230, 0.18);
+      filter: brightness(1.06);
+    }
+
+    .cta-green:active {
+      transform: scale(0.97);
+    }
+
+    /* Gradientes Orbitron / marca */
+    .text-gradient-brand {
+      background: linear-gradient(105deg, var(--purple-main) 0%, var(--cian-light) 45%, var(--purple-deep) 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .hero-radial-diego {
+      background: radial-gradient(ellipse 90% 75% at 50% 35%, rgba(167, 76, 244, 0.55), rgba(80, 7, 207, 0.25) 45%, var(--black-base) 78%);
+    }
+
+    .carousel-snap {
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .carousel-snap > * {
+      scroll-snap-align: center;
+    }
+
+    @keyframes glitch-shift {
+      0%, 92%, 100% {
+        transform: translate(0);
+        text-shadow:
+          0 0 14px rgba(40, 97, 230, 0.45),
+          0 0 28px rgba(167, 76, 244, 0.28);
+      }
+      93% {
+        transform: translate(-1px, 0);
+        text-shadow:
+          2px 0 rgba(167, 76, 244, 0.65),
+          -2px 0 rgba(40, 97, 230, 0.45);
+      }
+      94% {
+        transform: translate(1px, 0);
+        text-shadow:
+          -2px 0 rgba(40, 97, 230, 0.5),
+          2px 0 rgba(80, 7, 207, 0.45);
+      }
+      95% {
+        transform: translate(0);
+      }
+    }
+
+    .glitch-text {
+      animation: glitch-shift 4.5s infinite ease-in-out;
+    }
+
+    @keyframes scan-line {
+      0% { opacity: 0.03; transform: translateY(-100%); }
+      100% { opacity: 0.06; transform: translateY(100vh); }
+    }
+
+    .scanlines::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(40, 97, 230, 0.035) 2px,
+        rgba(40, 97, 230, 0.035) 4px
+      );
+      animation: scan-line 8s linear infinite;
+    }
+
+    .iphone-shell {
+      border-radius: 3.25rem;
+      padding: 12px;
+      background: linear-gradient(145deg, #1a0a2e 0%, #0d0225 45%, var(--black-base) 100%);
+      box-shadow:
+        0 50px 100px -20px rgba(0, 0, 0, 0.75),
+        0 0 0 1px rgba(167, 76, 244, 0.22),
+        0 0 72px rgba(80, 7, 207, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .iphone-screen {
+      border-radius: 2.65rem;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* --- ARREGLO DE ALTURA CRÍTICA PARA INICIO EN IOS --- */
+    .iphone-screen, 
+    .iphone-screen .absolute.inset-0.mesh-bg {
+      height: 100% !important;
+      max-height: inherit !important;
+    }
+
+    [data-panel="home"].is-active {
+      display: flex !important;
+      flex-direction: column !important;
+      height: 100% !important;
+      min-height: 0 !important;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120px;
+      height: 34px;
+      background: #000;
+      border-radius: 9999px;
+      z-index: 50;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    [data-panel] {
+      display: none;
+      flex-direction: column;
+      min-height: 0;
+    }
+    [data-panel].is-active {
+      display: flex;
+    }
+
+    /* Portfolio · stack lista ↔ detalle (slide iOS) */
+    .projects-shell {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-list-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .project-detail-cover {
+      position: absolute;
+      inset: 0;
+      z-index: 35;
+      display: flex;
+      flex-direction: column;
+      background: var(--black-base);
+      transform: translateX(102%);
+      transition: transform 0.42s cubic-bezier(0.32, 0.72, 0, 1);
+      will-change: transform;
+      box-shadow: -12px 0 40px rgba(0, 0, 0, 0.65);
+    }
+
+    .project-detail-cover.is-open {
+      transform: translateX(0);
+    }
+
+    .detail-sketch-cell {
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 0 0 1px rgba(40, 97, 230, 0.06), 0 0 18px rgba(167, 76, 244, 0.04);
+      border-radius: 0.65rem;
+      overflow: hidden;
+      aspect-ratio: 1;
+      position: relative;
+      background: #0a0a0a;
+    }
+
+    .detail-process-strip {
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .detail-process-strip > * {
+      scroll-snap-align: center;
+    }
+
+    .phase-label-strip {
+      font-family: var(--font-display);
+      letter-spacing: 0.14em;
+    }
+
+    .tab-btn[aria-selected="true"] {
+      color: var(--cian-light);
+    }
+    .tab-btn[aria-selected="true"] svg {
+      filter: drop-shadow(0 0 10px rgba(40, 97, 230, 0.65)) drop-shadow(0 0 6px rgba(167, 76, 244, 0.35));
+    }
+
+    .terminal-caret::after {
+      content: '▍';
+      animation: blink 1s step-end infinite;
+      color: var(--cian-light);
+      margin-left: 2px;
+    }
+
+    .bottom-24 {
+    bottom: 5rem !important;
+    }
+
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+
+    .landing-cta-ring {
+      background: linear-gradient(135deg, var(--purple-main), var(--cian-light), var(--purple-deep));
+      padding: 1px;
+      border-radius: 1.75rem;
+      box-shadow:
+        0 0 56px rgba(167, 76, 244, 0.28),
+        0 0 40px rgba(40, 97, 230, 0.14),
+        0 25px 80px -28px rgba(0, 0, 0, 0.8);
+    }
+
+    .landing-cta-inner {
+      border-radius: calc(1.75rem - 1px);
+      background: linear-gradient(165deg, rgba(8, 0, 18, 0.94), rgba(0, 0, 0, 0.97));
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+  </style>
+</head>
+<body class="min-h-screen mesh-bg antialiased text-slate-100 font-sans font-normal">
+  <script>
+    /**
+     * ═══════════════════════════════════════════════════════════════════════
+     * ASSETS — rutas centralizadas (cambia aquí y se propaga a toda la UI)
+     * Placeholder gris + nombre de clave si la ruta está vacía o el archivo falla.
+     * ═══════════════════════════════════════════════════════════════════════
+     */
+    const ASSETS = {
+      diego_hero: 'img/BANNER_1.mp4',
+      branding_concept: 'assets/branding-concept.png',
+      section_beta_tikar: 'assets/TIKAR.png',
+      section_beta_raices: 'assets/section-beta-raices.png',
+      vault_brushes: 'assets/vault-brushes.jpg',
+      vault_3d_pack: 'assets/vault-3d-pack.jpg',
+      vault_mesh_kit: 'assets/vault-mesh-kit.png',
+      vault_lut_cine: 'assets/vault-bus-3d.png',
+      ui_bg: 'assets/ui-bg.png',
+      
+      projects: {
+        movida_simulator: {
+          title: 'Movida Simulator',
+          list_thumb: 'assets/project-mockup-1.png',
+          hero_final: 'assets/project-mockup-1.png',
+          sketches: ['assets/bus-boceto.png', 'assets/bus-boceto-2.png'],
+          process: ['assets/bus-proceso-1.png', 'assets/bus-proceso-2.png'],
+          final: ['assets/project-mockup-1.png', 'assets/final-bus.png'],
+          reto: 'Audiencias fragmentadas entre físico y digital; pérdida de continuidad narrativa.',
+          expansion: 'Motor interactivo modular, UI cinematográfica y simulación de escenarios.',
+          resultado: 'Piloto con permanencia medible y narrativa unificada en tiempo real.',
+        },
+        fao: {
+          title: 'FAO',
+          list_thumb: 'assets/project-mockup-2.jpg',
+          hero_final: 'assets/project-mockup-2.jpg',
+          sketches: ['assets/fao-boceto-1.png', 'assets/fao-boceto-2.png'],
+          process: ['assets/fao-proceso-1.png', 'assets/fao-proceso-2.png'],
+          final: ['assets/fao-final-1.jpeg', 'assets/fao-final-2.jpeg'],
+          reto: 'Comunicar complejidad institucional sin diluir autoridad ni rigor técnico.',
+          expansion: 'Identidad sistémica, motion library y portal de documentación viva.',
+          resultado: 'Adopción internacional del manual narrativo; onboarding con menos fricción.',
+        },
+        rebel_studio: {
+          title: 'Rebel Studio',
+          list_thumb: 'assets/project-mockup-3.png',
+          hero_final: 'assets/project-mockup-3.png',
+          sketches: ['assets/rebel-boceto-1.png', 'assets/rebel-boceto-2.png'],
+          process: ['assets/rebel-proceso-1.png', 'assets/rebel-proceso-2.png'],
+          final: ['assets/project-mockup-3.png', 'assets/rebel-final.png'],
+          reto: 'Escalar producción sin perder pulso underground ni coherencia de marca.',
+          expansion: 'Pipeline Unreal / motion, plantillas tokenizadas y QA narrativo.',
+          resultado: 'Mayor throughput creativo con menos ciclos críticos de revisión.',
+        },
+        tato: {
+          title: 'Tato',
+          list_thumb: 'assets/project-mockup-4.png',
+          hero_final: 'assets/project-video-4.mp4',
+          sketches: ['assets/tato-boceto-1.png', 'assets/tato-boceto-2.png'],
+          process: ['assets/tato-proceso-1.jpg', 'assets/tato-proceso-2.png'],
+          final: ['assets/tato-final-2.png', 'assets/tato-final-1.png'],
+          reto: 'Activación efímera que debía persistir como archivo cultural operativo.',
+          expansion: 'Captura volumétrica, vault digital y micro-archivo con gobernanza suave.',
+          resultado: 'Repositorio vivo para socios; expansión orgánica tras el evento.',
+        },
+      },
+    };
+
+    /** Referencia global opcional (consola / integraciones) */
+    window.OSCURA_ASSETS = ASSETS;
+
+    function oscuraAssetUrl(key) {
+      var v = ASSETS[key];
+      return typeof v === 'string' && v.trim() !== '' ? v.trim() : '';
+    }
+
+    /** Monta imagen desde URL o placeholder con etiqueta (ej. [BOCETO]) */
+    function oscuraMountUrl(el, url, opts) {
+      if (!el) return;
+      opts = opts || {};
+
+      function renderPlaceholder() {
+        el.replaceChildren();
+        var ph = document.createElement('div');
+        ph.className = 'asset-placeholder' + (opts.placeholderClass ? ' ' + opts.placeholderClass : '');
+        ph.textContent = opts.placeholderLabel || '—';
+        el.appendChild(ph);
+      }
+
+      el.replaceChildren();
+      var u = typeof url === 'string' && url.trim() !== '' ? url.trim() : '';
+      if (!u) {
+        renderPlaceholder();
+        return;
+      }
+
+      var img = document.createElement('img');
+      img.className = opts.imgClass || 'asset-slot__img';
+      img.alt = opts.alt || '';
+      img.decoding = opts.decoding || 'async';
+      img.loading = opts.loading || 'lazy';
+      img.onerror = renderPlaceholder;
+      img.src = u;
+      el.appendChild(img);
+    }
+
+    function oscuraEffectiveHero(project) {
+      if (!project) return '';
+      if (project.hero_final && String(project.hero_final).trim()) return String(project.hero_final).trim();
+      var f = project.final;
+      if (Array.isArray(f) && f.length && String(f[0]).trim()) return String(f[0]).trim();
+      return '';
+    }
+
+    function oscuraNormalizedUrls(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function (u) {
+        return typeof u === 'string' && u.trim() !== '';
+      });
+    }
+
+    function oscuraMountAsset(el, key, opts) {
+      if (!el) return;
+      opts = opts || {};
+      var url = oscuraAssetUrl(key);
+
+      function renderPlaceholder() {
+        el.replaceChildren();
+        var ph = document.createElement('div');
+        ph.className = 'asset-placeholder' + (opts.placeholderClass ? ' ' + opts.placeholderClass : '');
+        ph.textContent = key;
+        el.appendChild(ph);
+      }
+
+      el.replaceChildren();
+
+      if (!url) {
+        renderPlaceholder();
+        return;
+      }
+
+      var img = document.createElement('img');
+      img.className = opts.imgClass || 'asset-slot__img';
+      img.alt = opts.alt || key;
+      img.decoding = 'async';
+      img.loading = opts.loading || 'lazy';
+      img.onerror = function () {
+        renderPlaceholder();
+      };
+      img.src = url;
+      el.appendChild(img);
+    }
+
+    function oscuraApplyUiBg() {
+      var root = document.documentElement;
+      var fb = document.getElementById('asset-ui-bg-fallback');
+      var url = oscuraAssetUrl('ui_bg');
+
+      function showFallback() {
+        root.style.setProperty('--asset-ui-bg-layer', 'none');
+        if (fb) fb.classList.remove('hidden');
+      }
+
+      function hideFallback() {
+        if (fb) fb.classList.add('hidden');
+      }
+
+      if (!url) {
+        showFallback();
+        return;
+      }
+
+      var probe = new Image();
+      probe.onload = function () {
+        var esc = url.replace(/\\/g, '/').replace(/"/g, '\\"');
+        root.style.setProperty('--asset-ui-bg-layer', 'url("' + esc + '")');
+        hideFallback();
+      };
+      probe.onerror = showFallback;
+      probe.src = url;
+    }
+
+    function initOscuraAssets() {
+      oscuraApplyUiBg();
+
+      oscuraMountAsset(document.querySelector('[data-asset-slot="diego_hero"]'), 'diego_hero', {
+        imgClass: 'asset-slot__img absolute inset-0 w-full h-full object-cover object-top',
+        alt: 'Diego — referencia Oscura Narrativa',
+        loading: 'eager',
+      });
+
+      oscuraMountAsset(document.querySelector('[data-asset-slot="branding_concept"]'), 'branding_concept', {
+        imgClass: 'asset-slot__img absolute inset-0 w-full h-full object-cover',
+        alt: 'Oscura Narrativa — línea gráfica',
+      });
+
+      ['section_beta_tikar', 'section_beta_raices', 'vault_brushes', 'vault_3d_pack', 'vault_mesh_kit', 'vault_lut_cine'].forEach(function (key) {
+        oscuraMountAsset(document.querySelector('[data-asset-slot="' + key + '"]'), key, {
+          imgClass: 'asset-slot__img absolute inset-0 w-full h-full object-cover',
+          alt: key.replace(/_/g, ' '),
+        });
+      });
+
+      document.querySelectorAll('[data-project-thumb]').forEach(function (slot) {
+        var pid = slot.getAttribute('data-project-thumb');
+        var proj = ASSETS.projects && ASSETS.projects[pid];
+        if (!proj) return;
+        var thumb = (proj.list_thumb && proj.list_thumb.trim()) || oscuraEffectiveHero(proj);
+        oscuraMountUrl(slot, thumb, {
+          imgClass: 'asset-slot__img absolute inset-0 w-full h-full object-cover',
+          alt: proj.title || pid,
+          placeholderLabel: '[LISTA]',
+        });
+      });
+    }
+
+    document.addEventListener('DOMContentLoaded', initOscuraAssets);
+  </script>
+
+  <div id="asset-ui-bg-fallback" class="pointer-events-none fixed inset-0 z-[1] hidden flex items-center justify-center bg-[#0b0f19] font-body text-[11px] uppercase tracking-[0.35em] text-slate-500" aria-hidden="true">ui_bg</div>
+  <div class="noise-overlay" aria-hidden="true"></div>
+
+  <div class="relative z-[2] min-h-screen flex flex-col lg:flex-row items-center justify-center gap-12 lg:gap-16 xl:gap-24 px-6 py-10 md:py-14 lg:px-10 lg:max-w-[1200px] lg:mx-auto w-full">
+
+    <!-- Landing Web App · CTA descarga -->
+    <section class="w-full max-w-lg shrink-0 order-1 lg:flex-1 lg:max-w-none" aria-labelledby="landing-cta-heading">
+      <div class="landing-cta-ring">
+        <div class="landing-cta-inner border border-white/[0.06] px-6 py-8 md:px-8 md:py-10 relative overflow-hidden">
+          <div class="pointer-events-none absolute -left-20 top-1/2 -translate-y-1/2 h-56 w-56 rounded-full bg-oscura-purple/25 blur-3xl"></div>
+          <div class="pointer-events-none absolute -right-16 -top-16 h-44 w-44 rounded-full bg-oscura-cian/20 blur-3xl"></div>
+          <p class="relative font-display text-[10px] uppercase tracking-[0.35em] text-oscura-cian/80 mb-4">Oscura Narrativa · Web App</p>
+          <h2 id="landing-cta-heading" class="relative font-display text-2xl sm:text-3xl md:text-[1.85rem] font-bold leading-[1.15] text-white mb-4 glitch-text">
+            Rescatamos la cultura olvidada a través de la inmersión tecnológica<span class="text-oscura-cian">.</span>
+          </h2>
+          <p class="relative font-body text-sm font-normal text-slate-400 leading-relaxed mb-6 border-l-2 border-oscura-purple/50 pl-4">
+            Operamos en la frontera entre patrimonio y código: laboratorios cerrados donde narrativa, ingeniería y experiencia inmersiva convergen bajo un solo protocolo — precisión B2B, señal sin dilución.
+          </p>
+          <div class="relative flex flex-col sm:flex-row gap-3">
+            <a href="#" class="cta-green neon-interactive inline-flex items-center justify-center rounded-xl px-5 py-3.5 text-xs">
+              Iniciar secuencia
+            </a>
+            <a href="#" class="neon-interactive inline-flex items-center justify-center gap-2 rounded-xl border border-oscura-purple/45 bg-oscura-deep/30 px-5 py-3.5 font-display text-xs font-semibold uppercase tracking-[0.2em] text-oscura-cian shadow-neon-cian hover:bg-oscura-purple/15 hover:border-oscura-cian/55 transition-colors">
+              <svg class="w-5 h-5 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+              App Store
+            </a>
+          </div>
+          <p class="relative mt-5 font-body text-[10px] text-slate-600 uppercase tracking-wider">Transmedia lab · iOS · señal cifrada opcional</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="iphone-shell w-[min(100%,430px)] shrink-0 order-2 lg:flex-shrink-0">
+    <div class="iphone-screen bg-oscura-base aspect-[9/19.5] max-h-[min(92vh,900px)] shadow-inner">
+      <div class="dynamic-island" aria-hidden="true"></div>
+
+      <div class="absolute inset-0 mesh-bg scanlines overflow-hidden rounded-[2.65rem] flex flex-col">
+        <!-- Top bar -->
+        <header class="shrink-0 z-40 px-4 pt-14 pb-2">
+          <nav class="glass-panel rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="relative flex h-9 w-9 shrink-0 overflow-hidden rounded-full border border-oscura-cian/40 shadow-neon-cian bg-slate-950/60">
+                <span data-asset-slot="branding_concept" class="absolute inset-0"></span>
+              </span>
+              <div class="min-w-0">
+                <p id="screen-title" class="font-display text-[10px] tracking-[0.2em] text-white/90 uppercase truncate">Oscura Lab</p>
+                <p id="screen-sub" class="text-[10px] text-slate-500 truncate font-medium tracking-wide">Protocolo en espera</p>
+              </div>
+            </div>
+            <span id="live-clock" class="font-body text-[10px] text-oscura-cian/80 tabular-nums shrink-0"></span>
+          </nav>
+        </header>
+
+        <!-- Panels -->
+        <div class="flex-1 min-h-0 relative px-4 pb-20 flex flex-col overflow-hidden">
+
+          <!-- HOME · Hub visual alta fidelidad -->
+            <section data-panel="home" class="is-active flex-1 h-full min-h-0 no-scrollbar overflow-y-auto pt-2 homespace">
+
+              <div class="relative rounded-2xl overflow-hidden hub-card neon-interactive mb-4 border-oscura-purple/40 w-full aspect-[16/10] shrink-0">
+                <div class="absolute inset-0 hero-radial-diego pointer-events-none z-0"></div>
+                <div class="absolute inset-0 bg-gradient-to-b from-transparent via-black/25 to-black/80 pointer-events-none z-[2]"></div>
+                <div class="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-oscura-focus/40 to-transparent z-[4]"></div>
+                
+                <video autoplay loop muted playsinline class="absolute inset-0 w-full h-full object-cover scale-105 group-hover:scale-100 transition-transform duration-700 z-[1]">
+                  <source src="img/BANNER_1.mp4" type="video/mp4">
+                </video>
+                
+                <div class="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent z-[2]"></div>
+                <div class="absolute bottom-4 left-4 z-[3]">
+                  <p class="font-display text-[9px] uppercase tracking-[0.4em] text-oscura-cian mb-1">Ancla // Diego</p>
+                  <h2 class="font-display text-xl font-bold text-white tracking-tighter">OSCURA NARRATIVA</h2>
+                </div>
+              </div>
+
+              <div class="space-y-4 flex-1">
+                <p id="welcome-message" class="font-body text-sm font-medium text-slate-200 leading-relaxed border-l-2 border-oscura-purple pl-4 mb-4">
+                  Rescatamos la cultura olvidada a través de la inmersión tecnológica.
+                </p>
+
+              <div class="mb-3">
+                <div class="flex items-end justify-between mb-2 px-0.5 gap-2">
+                  <h2 class="font-display text-[10px] uppercase tracking-[0.28em] text-white leading-tight">Secciones Beta</h2>
+                  <span class="font-body text-[8px] font-semibold uppercase tracking-widest text-oscura-focus whitespace-nowrap">● Live</span>
+                </div>
+                <p class="font-body text-[8px] text-slate-600 uppercase tracking-[0.2em] mb-1.5 px-0.5">Protocolos de sistema · expansión controlada</p>
+                <div class="carousel-snap flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1">
+                  <article class="neon-interactive hub-card relative shrink-0 w-[88%] max-w-[308px] rounded-2xl overflow-hidden min-h-[176px] border border-oscura-purple/35">
+                    <div data-asset-slot="section_beta_tikar" class="absolute inset-0"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/65 to-oscura-purple/30"></div>
+                    <div class="absolute inset-0 bg-gradient-to-br from-oscura-deep/55 via-transparent to-oscura-cian/12"></div>
+                    <div class="relative h-full min-h-[176px] flex flex-col justify-end p-3">
+                      <p class="font-display text-lg font-bold text-white tracking-wide drop-shadow-[0_0_12px_rgba(167,76,244,0.5)]">Tikar</p>
+                      <p class="font-body text-[10px] font-normal text-slate-300 leading-snug mt-1">Narrativa experimental · beta cerrada</p>
+                    </div>
+                  </article>
+                  <article class="neon-interactive hub-card relative shrink-0 w-[88%] max-w-[308px] rounded-2xl overflow-hidden min-h-[176px] border border-oscura-cian/35">
+                    <div data-asset-slot="section_beta_raices" class="absolute inset-0"></div>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-oscura-cian/25"></div>
+                    <div class="absolute inset-0 bg-gradient-to-tr from-oscura-purple/35 via-transparent to-oscura-focus/10"></div>
+                    <div class="relative h-full min-h-[176px] flex flex-col justify-end p-3">
+                      <p class="font-display text-lg font-bold text-white tracking-wide drop-shadow-[0_0_12px_rgba(40,97,230,0.45)]">Raíces Renovadas</p>
+                      <p class="font-body text-[10px] font-normal text-slate-300 leading-snug mt-1">Memoria cultural · archivo vivo</p>
+                    </div>
+                  </article>
+                </div>
+              </div>
+
+              <div class="hub-card neon-interactive rounded-2xl p-3 mb-2 border-oscura-purple/30">
+                <p class="font-display text-[9px] uppercase tracking-[0.35em] text-oscura-cian/85 mb-1">El laboratorio</p>
+                <h1 class="font-display text-base font-bold leading-snug mb-2 text-white">
+                  Descubre el laboratorio donde edificamos universos.
+                </h1>
+                <ul class="space-y-2.5 border-l-2 border-oscura-purple/45 pl-3">
+                  <li>
+                    <p class="font-display text-[10px] font-semibold text-white tracking-wide">Sintonía transmedia <span class="text-oscura-purple">#Sintonía</span></p>
+                    <p class="font-body text-[9px] font-normal text-slate-500 leading-snug mt-0.5">Alineación estratégica de marca, tono y cadencia narrativa para activaciones B2B de alta densidad.</p>
+                  </li>
+                  <li>
+                    <p class="font-display text-[10px] font-semibold text-white tracking-wide">Big Bang de lanzamiento <span class="text-oscura-cian">#BigBang</span></p>
+                    <p class="font-body text-[9px] font-normal text-slate-500 leading-snug mt-0.5">Ignición controlada: piezas hero, campañas y despliegue multi-canal con continuidad sistémica.</p>
+                  </li>
+                  <li>
+                    <p class="font-display text-[10px] font-semibold text-white tracking-wide">Arquitectura inmersiva <span class="text-oscura-focus/90">#Arquitectura</span></p>
+                    <p class="font-body text-[9px] font-normal text-slate-500 leading-snug mt-0.5">Pipelines técnicos, XR, interactividad y sistemas de contenido que sostienen el universo en el tiempo.</p>
+                  </li>
+                </ul>
+                <p class="font-body text-[8px] text-slate-600 uppercase tracking-widest mt-2 text-center">Protocolos de sistema</p>
+                <button type="button" class="cta-green neon-interactive mt-3 w-full rounded-xl py-3 text-[10px] tracking-[0.08em]">Iniciar secuencia</button>
+              </div>
+            </div>
+            
+          </section>
+
+          <!-- PORTFOLIO · lista + detalle Deep-Dive (slide iOS) -->
+          <section data-panel="projects" class="flex-1 min-h-0 flex flex-col overflow-hidden">
+            <div class="projects-shell">
+              <div id="project-list-scroll" class="project-list-scroll no-scrollbar pb-2">
+                <div class="mb-3">
+                  <p class="font-display text-[10px] text-oscura-cian/85 uppercase tracking-widest">Deep-Dive</p>
+                  <h2 class="font-display text-lg font-bold text-white mt-0.5">Portfolio</h2>
+                </div>
+
+            <div class="mb-3 rounded-2xl border border-oscura-purple/30 bg-black/50 backdrop-blur-sm p-3">
+              <h3 class="font-display text-[10px] font-bold uppercase tracking-[0.28em] text-oscura-purple mb-3">VALORACIÓN DE MISIONES</h3>
+              <div class="space-y-3">
+                <blockquote class="border-l-2 border-oscura-cian/40 pl-3">
+                  <p class="font-display text-[10px] font-semibold text-white tracking-wide">Dr. Julián Rivera</p>
+                  <p class="font-body text-[10px] font-normal text-slate-400 leading-relaxed mt-1">Oscura no interpreta el brief: lo somete a protocolo de expansión. La inmersión tecnológica devolvió a nuestra institución una lectura pública que creíamos agotada.</p>
+                </blockquote>
+                <blockquote class="border-l-2 border-oscura-purple/45 pl-3">
+                  <p class="font-display text-[10px] font-semibold text-white tracking-wide">Elena Santamaría</p>
+                  <p class="font-body text-[10px] font-normal text-slate-400 leading-relaxed mt-1">El laboratorio entrega densidad sin ruido. Cada entrega parece artefacto con historia previa; nuestros stakeholders reconocieron la señal en el primer frame.</p>
+                </blockquote>
+                <blockquote class="border-l-2 border-oscura-focus/35 pl-3">
+                  <p class="font-display text-[10px] font-semibold text-white tracking-wide">Marcos Vega</p>
+                  <p class="font-body text-[10px] font-normal text-slate-400 leading-relaxed mt-1">Negociamos sistemas cerrados y tiempos imposibles. Oscura tradujo la misión en capas ejecutables: estrategia, superficie y backend narrativo en una sola órbita.</p>
+                </blockquote>
+              </div>
+              <p class="font-body text-[8px] text-slate-600 uppercase tracking-widest mt-2.5 text-center">Protocolos de sistema · valoración confidencial</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pb-3">
+              <article data-project="movida_simulator" tabindex="0" role="button" aria-label="Abrir Movida Simulator — Deep-Dive" class="neon-interactive hub-card flex flex-col rounded-2xl overflow-hidden border border-oscura-purple/40 min-h-[280px] cursor-pointer active:scale-[0.99] transition-transform outline-none focus-visible:ring-2 focus-visible:ring-oscura-cian focus-visible:ring-offset-2 focus-visible:ring-offset-black">
+                <div class="relative h-[70%] min-h-[124px] shrink-0 bg-black">
+                  <div data-project-thumb="movida_simulator" class="absolute inset-0"></div>
+                  <div class="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-oscura-purple/25 pointer-events-none"></div>
+                  <div class="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_30%_25%,rgba(40,97,230,0.45),transparent_50%)] pointer-events-none"></div>
+                  <p class="absolute top-2 left-2 font-display text-[10px] font-bold text-white tracking-wide drop-shadow-lg leading-tight pointer-events-none">MOVIDA<br/><span class="text-[9px] font-semibold opacity-90">SIMULATOR</span></p>
+                  <span class="absolute bottom-2 left-2 rounded-full bg-black/65 backdrop-blur px-2 py-0.5 text-[6px] font-body uppercase tracking-wider text-slate-500 border border-white/10 pointer-events-none">Protocolos de sistema</span>
+                </div>
+                <div class="flex flex-col flex-1 gap-1 px-2 py-2 bg-black/90 border-t border-oscura-purple/30 min-h-[96px] pointer-events-none">
+                  <div class="font-body text-[8px] font-normal text-slate-400 leading-snug space-y-1">
+                    <p><span class="text-oscura-cian font-semibold uppercase tracking-wide text-[7px]">Reto</span> · Audiencias fragmentadas entre físico y digital; pérdida de continuidad narrativa.</p>
+                    <p><span class="text-oscura-purple font-semibold uppercase tracking-wide text-[7px]">Expansión</span> · Motor interactivo modular, UI cinematográfica y simulación de escenarios.</p>
+                    <p><span class="text-oscura-focus/90 font-semibold uppercase tracking-wide text-[7px]">Resultado</span> · Piloto con permanencia medible y narrativa unificada en tiempo real.</p>
+                  </div>
+                  <p class="font-display text-[7px] text-oscura-cian/70 uppercase tracking-widest pt-1">Abrir bitácora →</p>
+                </div>
+              </article>
+
+              <article data-project="fao" tabindex="0" role="button" aria-label="Abrir FAO — Deep-Dive" class="neon-interactive hub-card flex flex-col rounded-2xl overflow-hidden border border-oscura-cian/35 min-h-[280px] cursor-pointer active:scale-[0.99] transition-transform outline-none focus-visible:ring-2 focus-visible:ring-oscura-cian focus-visible:ring-offset-2 focus-visible:ring-offset-black">
+                <div class="relative h-[70%] min-h-[124px] shrink-0 bg-black">
+                  <div data-project-thumb="fao" class="absolute inset-0"></div>
+                  <div class="absolute inset-0 bg-gradient-to-t from-black via-transparent to-oscura-deep/35 pointer-events-none"></div>
+                  <div class="absolute inset-0 bg-[repeating-linear-gradient(180deg,transparent,transparent_8px,rgba(167,76,244,0.05)_8px,rgba(167,76,244,0.05)_9px)] pointer-events-none"></div>
+                  <p class="absolute top-2 left-2 font-display text-xs font-bold text-white tracking-wide drop-shadow-lg pointer-events-none">FAO</p>
+                  <span class="absolute bottom-2 left-2 rounded-full bg-black/65 backdrop-blur px-2 py-0.5 text-[6px] font-body uppercase tracking-wider text-slate-500 border border-white/10 pointer-events-none">Protocolos de sistema</span>
+                </div>
+                <div class="flex flex-col flex-1 gap-1 px-2 py-2 bg-black/90 border-t border-oscura-cian/25 min-h-[96px] pointer-events-none">
+                  <div class="font-body text-[8px] font-normal text-slate-400 leading-snug space-y-1">
+                    <p><span class="text-oscura-cian font-semibold uppercase tracking-wide text-[7px]">Reto</span> · Comunicar complejidad institucional sin diluir autoridad ni rigor técnico.</p>
+                    <p><span class="text-oscura-purple font-semibold uppercase tracking-wide text-[7px]">Expansión</span> · Identidad sistémica, motion library y portal de documentación viva.</p>
+                    <p><span class="text-oscura-focus/90 font-semibold uppercase tracking-wide text-[7px]">Resultado</span> · Adopción internacional del manual narrativo; onboarding con menos fricción.</p>
+                  </div>
+                  <p class="font-display text-[7px] text-oscura-cian/70 uppercase tracking-widest pt-1">Abrir bitácora →</p>
+                </div>
+              </article>
+
+              <article data-project="rebel_studio" tabindex="0" role="button" aria-label="Abrir Rebel Studio — Deep-Dive" class="neon-interactive hub-card flex flex-col rounded-2xl overflow-hidden border border-oscura-purple/35 min-h-[280px] cursor-pointer active:scale-[0.99] transition-transform outline-none focus-visible:ring-2 focus-visible:ring-oscura-cian focus-visible:ring-offset-2 focus-visible:ring-offset-black">
+                <div class="relative h-[70%] min-h-[124px] shrink-0 bg-black">
+                  <div data-project-thumb="rebel_studio" class="absolute inset-0"></div>
+                  <div class="absolute inset-0 bg-gradient-to-br from-oscura-deep/40 via-transparent to-oscura-focus/10 pointer-events-none"></div>
+                  <p class="absolute top-2 left-2 font-display text-[10px] font-bold text-white tracking-wide leading-tight pointer-events-none">REBEL<br/><span class="text-[9px] opacity-90">STUDIO</span></p>
+                  <span class="absolute bottom-2 left-2 rounded-full bg-black/65 backdrop-blur px-2 py-0.5 text-[6px] font-body uppercase tracking-wider text-slate-500 border border-white/10 pointer-events-none">Protocolos de sistema</span>
+                </div>
+                <div class="flex flex-col flex-1 gap-1 px-2 py-2 bg-black/90 border-t border-oscura-purple/25 min-h-[96px] pointer-events-none">
+                  <div class="font-body text-[8px] font-normal text-slate-400 leading-snug space-y-1">
+                    <p><span class="text-oscura-cian font-semibold uppercase tracking-wide text-[7px]">Reto</span> · Escalar producción sin perder pulso underground ni coherencia de marca.</p>
+                    <p><span class="text-oscura-purple font-semibold uppercase tracking-wide text-[7px]">Expansión</span> · Pipeline Unreal / motion, plantillas tokenizadas y QA narrativo.</p>
+                    <p><span class="text-oscura-focus/90 font-semibold uppercase tracking-wide text-[7px]">Resultado</span> · Mayor throughput creativo con menos ciclos críticos de revisión.</p>
+                  </div>
+                  <p class="font-display text-[7px] text-oscura-cian/70 uppercase tracking-widest pt-1">Abrir bitácora →</p>
+                </div>
+              </article>
+
+              <article data-project="tato" tabindex="0" role="button" aria-label="Abrir Tato — Deep-Dive" class="neon-interactive hub-card flex flex-col rounded-2xl overflow-hidden border border-oscura-cian/30 min-h-[280px] cursor-pointer active:scale-[0.99] transition-transform outline-none focus-visible:ring-2 focus-visible:ring-oscura-cian focus-visible:ring-offset-2 focus-visible:ring-offset-black">
+                <div class="relative h-[70%] min-h-[124px] shrink-0 bg-gradient-to-br from-oscura-deep via-black to-oscura-purple/40">
+                  <div data-project-thumb="tato" class="absolute inset-0 z-[1]"></div>
+                  <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_30%,rgba(40,97,230,0.35),transparent_55%)] pointer-events-none z-[2]"></div>
+                  <p class="absolute top-2 left-2 font-display text-xs font-bold text-white tracking-wide drop-shadow-lg z-[3] pointer-events-none">TATO</p>
+                  <span class="absolute bottom-2 left-2 rounded-full bg-black/65 backdrop-blur px-2 py-0.5 text-[6px] font-body uppercase tracking-wider text-slate-500 border border-white/10 z-[3] pointer-events-none">Protocolos de sistema</span>
+                </div>
+                <div class="flex flex-col flex-1 gap-1 px-2 py-2 bg-black/90 border-t border-oscura-cian/20 min-h-[96px] pointer-events-none">
+                  <div class="font-body text-[8px] font-normal text-slate-400 leading-snug space-y-1">
+                    <p><span class="text-oscura-cian font-semibold uppercase tracking-wide text-[7px]">Reto</span> · Activación efímera que debía persistir como archivo cultural operativo.</p>
+                    <p><span class="text-oscura-purple font-semibold uppercase tracking-wide text-[7px]">Expansión</span> · Captura volumétrica, vault digital y micro-archivo con gobernanza suave.</p>
+                    <p><span class="text-oscura-focus/90 font-semibold uppercase tracking-wide text-[7px]">Resultado</span> · Repositorio vivo para socios; expansión orgánica tras el evento.</p>
+                  </div>
+                  <p class="font-display text-[7px] text-oscura-cian/70 uppercase tracking-widest pt-1">Abrir bitácora →</p>
+                </div>
+              </article>
+            </div>
+              </div>
+
+              <div id="project-detail-cover" class="project-detail-cover flex flex-col" aria-hidden="true" hidden>
+                <div id="project-detail-scroll" class="flex-1 min-h-0 overflow-y-auto no-scrollbar bg-oscura-base"></div>
+              </div>
+            </div>
+
+            <div class="chat-spacer"></div>
+          </section>
+
+          <!-- VAULT · Utilidad assets gratuitos -->
+          <section data-panel="vault" class="flex-1 min-h-0 no-scrollbar overflow-y-auto">
+            <div class="mb-3">
+              <p class="font-display text-[10px] text-oscura-purple/90 uppercase tracking-widest">Vault</p>
+              <h2 class="font-display text-lg font-bold text-white mt-0.5">Assets digitales gratuitos</h2>
+              <p class="font-body text-[11px] font-normal text-slate-500 mt-1 leading-relaxed">Brushes, kits 3D y LUTs</p>
+              <p class="font-body text-[8px] font-normal text-slate-600 uppercase tracking-[0.18em] mt-1.5">Protocolos de sistema · archivo distribuido</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 pb-4">
+              <article class="neon-interactive hub-card rounded-xl overflow-hidden border border-oscura-purple/35 flex flex-col">
+                <div class="relative aspect-[4/3] bg-black shrink-0">
+                  <div data-asset-slot="vault_brushes" class="absolute inset-0"></div>
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent"></div>
+                  <span class="absolute top-2 right-2 font-display text-[8px] uppercase text-white/90 bg-black/50 px-1.5 py-0.5 rounded border border-oscura-cian/30">Brush</span>
+                </div>
+                <div class="p-2 flex flex-col gap-2 flex-1">
+                  <div>
+                    <h3 class="font-display text-[10px] font-bold text-white tracking-wide">Oscura Brushes v2</h3>
+                    <p class="font-body text-[8px] font-normal text-slate-400 mt-0.5 leading-snug">Pinceles textura grunge-neón.</p>
+                  </div>
+                  <button type="button" class="cta-green neon-interactive w-full rounded-lg py-2 text-[8px]">Descargar asset</button>
+                </div>
+              </article>
+              <article class="neon-interactive hub-card rounded-xl overflow-hidden border border-oscura-cian/35 flex flex-col">
+                <div class="relative aspect-[4/3] bg-black shrink-0">
+                  <div data-asset-slot="vault_3d_pack" class="absolute inset-0"></div>
+                  <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-oscura-purple/15"></div>
+                  <span class="absolute top-2 right-2 font-display text-[8px] uppercase text-white/90 bg-black/50 px-1.5 py-0.5 rounded border border-oscura-purple/35">3D</span>
+                </div>
+                <div class="p-2 flex flex-col gap-2 flex-1">
+                  <div>
+                    <h3 class="font-display text-[10px] font-bold text-white tracking-wide">Kit Hard-surface</h3>
+                    <p class="font-body text-[8px] font-normal text-slate-400 mt-0.5 leading-snug">FBX + previews ciclorama.</p>
+                  </div>
+                  <button type="button" class="cta-green neon-interactive w-full rounded-lg py-2 text-[8px]">Descargar asset</button>
+                </div>
+              </article>
+              <article class="neon-interactive hub-card rounded-xl overflow-hidden border border-oscura-purple/30 flex flex-col">
+                <div class="relative aspect-[4/3] bg-black shrink-0">
+                  <div data-asset-slot="vault_mesh_kit" class="absolute inset-0"></div>
+                  <div class="absolute inset-0 bg-gradient-to-br from-oscura-deep/50 to-transparent"></div>
+                  <span class="absolute top-2 right-2 font-display text-[8px] uppercase text-oscura-focus bg-black/50 px-1.5 py-0.5 rounded border border-oscura-focus/45">Mesh</span>
+                </div>
+                <div class="p-2 flex flex-col gap-2 flex-1">
+                  <div>
+                    <h3 class="font-display text-[10px] font-bold text-white tracking-wide">Tramas volumétricas</h3>
+                    <p class="font-body text-[8px] font-normal text-slate-400 mt-0.5 leading-snug">LODs optimizados · ciclo Unity.</p>
+                  </div>
+                  <button type="button" class="cta-green neon-interactive w-full rounded-lg py-2 text-[8px]">Descargar asset</button>
+                </div>
+              </article>
+              <article class="neon-interactive hub-card rounded-xl overflow-hidden border border-oscura-cian/30 flex flex-col">
+                <div class="relative aspect-[4/3] bg-black shrink-0">
+                  <div data-asset-slot="vault_lut_cine" class="absolute inset-0"></div>
+                  <div class="absolute inset-0 bg-gradient-to-t from-black via-oscura-deep/30 to-oscura-cian/15"></div>
+                  <span class="absolute top-2 right-2 font-display text-[8px] uppercase text-white/90 bg-black/50 px-1.5 py-0.5 rounded border border-oscura-cian/35">LUT</span>
+                </div>
+                <div class="p-2 flex flex-col gap-2 flex-1">
+                  <div>
+                    <h3 class="font-display text-[10px] font-bold text-white tracking-wide">Bus 3D</h3>
+                    <p class="font-body text-[8px] font-normal text-slate-400 mt-0.5 leading-snug">Render · bus → Render</p>
+                  </div>
+                  <button type="button" class="cta-green neon-interactive w-full rounded-lg py-2 text-[8px]">Descargar asset</button>
+                </div>
+              </article>
+            </div>
+
+            <div class="chat-spacer"></div>
+          </section>
+
+          <!-- CHAT -->
+          <section data-panel="chat" class="flex-1 min-h-0 flex flex-col">
+
+            <div id="terminal-feed" class="flex-1 min-h-0 overflow-y-auto no-scrollbar rounded-xl border border-oscura-purple/25 bg-black/95 p-3 font-body text-[11px] leading-relaxed space-y-3 shadow-[inset_0_0_48px_rgba(80,7,207,0.12)]">
+              <div class="shrink-0 mb-3 rounded-xl border border-oscura-cian/25 bg-black/55 backdrop-blur-md px-3 py-2 font-body font-normal text-[10px] text-oscura-cian/90 flex flex-wrap items-center gap-x-3 gap-y-1">
+                <span class="text-white/70">user@cliente:<span class="text-slate-500">~</span></span>
+                <span class="text-slate-600">|</span>
+                <span>session::<span id="chat-session-id" class="text-oscura-purple">——</span></span>
+                <span class="text-slate-600">|</span>
+                <span class="text-emerald-400/90">link_encrypted</span>
+              </div>
+
+              <div id="terminal-feed" class="flex-1 min-h-0 overflow-y-auto no-scrollbar rounded-xl border border-oscura-purple/25 bg-black/95 p-3 font-body font-normal text-[11px] leading-relaxed space-y-3 shadow-[inset_0_0_48px_rgba(80,7,207,0.12)] mb-3">
+                <!-- messages injected -->
+              </div>
+
+              <form id="chat-form" class="shrink-0 rounded-xl border border-oscura-purple/30 bg-slate-950/90 backdrop-blur-md p-2 flex flex-col gap-2">
+                <p class="font-display text-[8px] uppercase tracking-[0.28em] text-oscura-purple/80 px-0.5">Enlace de señal</p>
+                <div class="flex gap-2 items-end">
+                <label class="flex-1 min-w-0">
+                  <span class="sr-only">Enlace de señal · entrada de misión</span>
+                  <div class="flex items-center gap-2 rounded-lg bg-black/60 border border-oscura-purple/30 px-2 py-2 focus-within:border-oscura-cian/55 focus-within:shadow-[0_0_16px_rgba(40,97,230,0.25)] neon-interactive">
+                    <span class="text-oscura-cian shrink-0 select-none">&gt;</span>
+                    <input id="chat-input" type="text" autocomplete="off" placeholder="Procesando señal... Cuéntanos tu visión de la misión." class="flex-1 min-w-0 bg-transparent font-body font-normal text-slate-200 placeholder:text-slate-600 placeholder:text-[11px] focus:outline-none text-[12px]" />
+                  </div>
+                </label>
+                <button type="submit" class="shrink-0 rounded-lg bg-gradient-to-br from-oscura-purple to-oscura-deep px-2 py-2 text-[7px] font-display font-bold uppercase tracking-wide text-white border border-white/10 shadow-neon-purple active:scale-[0.98] transition-transform leading-tight max-w-[104px] text-center">
+                  Iniciar expansión
+                </button>
+                </div>
+              </form>
+            </div>
+          
+          </section>
+
+          <!-- COMUNIDAD -->
+          <section data-panel="community" class="flex-1 min-h-0 no-scrollbar overflow-y-auto">
+            <div class="mb-4">
+              <p class="font-display text-[10px] text-oscura-purple/90 uppercase tracking-widest">Órbita</p>
+              <h2 class="font-display text-[11px] font-bold text-white mt-1 leading-snug tracking-[0.14em] uppercase">Tu lugar en nuestro universo te espera.</h2>
+              <p class="font-body text-[11px] font-normal text-slate-500 mt-1.5 leading-relaxed">Conéctate con nuestra comunidad y expande los límites de tu realidad.</p>
+            </div>
+
+            <div class="space-y-3 pb-4">
+              <!-- Discord Nexus · networking exclusivo -->
+              <a href="#" class="group relative block rounded-2xl overflow-hidden border border-[#5865F2]/50 bg-gradient-to-br from-[#5865F2]/20 via-slate-950/90 to-slate-950 shadow-[0_0_40px_rgba(88,101,242,0.25)] hover:shadow-[0_0_52px_rgba(88,101,242,0.38)] hover:border-[#5865F2]/70 transition-all duration-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-oscura-cian focus-visible:ring-offset-2 focus-visible:ring-offset-black">
+                <div class="absolute inset-0 opacity-40 bg-[radial-gradient(circle_at_20%_30%,rgba(88,101,242,0.55),transparent_55%)] pointer-events-none"></div>
+                <div class="absolute inset-0 opacity-35 bg-[radial-gradient(circle_at_85%_70%,rgba(40,97,230,0.35),transparent_45%)] pointer-events-none"></div>
+                <div class="relative p-4 flex flex-col gap-3">
+                  <div class="flex items-start gap-4">
+                  <span class="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-[#5865F2] shadow-[0_0_24px_rgba(88,101,242,0.55)] ring-2 ring-white/10 group-hover:scale-[1.03] transition-transform">
+                    <svg class="w-8 h-8 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M20.317 4.37a19.791 19.791 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.03zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+                    </svg>
+                  </span>
+                  <div class="min-w-0 flex-1 text-left">
+                    <div class="flex flex-wrap items-center gap-2 mb-1">
+                      <span class="font-display text-sm font-bold uppercase tracking-[0.12em] text-white">Conexión Nexus</span>
+                      <span class="font-body text-[9px] uppercase tracking-wider text-[#5865F2] border border-[#5865F2]/40 rounded-full px-2 py-0.5 bg-black/30">Discord</span>
+                    </div>
+                    <p class="font-body text-[11px] font-normal text-slate-300 leading-relaxed">
+                      Canal privilegiado para <span class="text-white font-semibold">alianzas B2B y resonancia cultural</span>: founders, instituciones y núcleo extendido. La señal se coordina antes de ir a órbita pública.
+                    </p>
+                  </div>
+                  <svg class="w-5 h-5 shrink-0 text-slate-500 group-hover:text-oscura-cian transition-colors hidden sm:block" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                  </div>
+                  <span class="cta-green neon-interactive w-full rounded-xl py-2.5 text-[10px] text-center pointer-events-none">¡Unirse al universo!</span>
+                </div>
+              </a>
+
+              <article class="glass-panel rounded-2xl p-4 relative overflow-hidden">
+                <div class="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-oscura-cian/15 blur-2xl"></div>
+                <div class="relative flex justify-between items-start gap-3">
+                  <div>
+                    <h3 class="font-display text-sm font-semibold text-white">Canal · Laboratorio</h3>
+                    <p class="font-body text-[11px] font-normal text-slate-400 mt-1 leading-relaxed">Debates bajo NDA suave. Pitch decks y referencias compartidas.</p>
+                  </div>
+                  <span class="shrink-0 font-body text-[10px] text-oscura-cian border border-oscura-cian/40 rounded-full px-2 py-1">842 online</span>
+                </div>
+                <div class="relative mt-3 flex -space-x-2">
+                  <span class="h-8 w-8 rounded-full border border-slate-900 overflow-hidden relative inline-block">
+                    <img src="img/USUARIO-1.png" alt="Usuario 1" class="w-full h-full object-cover">
+                  </span>
+                  <span class="h-8 w-8 rounded-full border border-slate-900 overflow-hidden relative inline-block">
+                    <img src="img/USUARIO-2.png" alt="Usuario 2" class="w-full h-full object-cover">
+                  </span>
+                  <span class="h-8 w-8 rounded-full border border-slate-900 overflow-hidden relative inline-block">
+                    <img src="img/USUARIO-3.png" alt="Usuario 3" class="w-full h-full object-cover">
+                  </span>
+                  <span class="h-8 w-8 rounded-full border border-dashed border-white/20 bg-slate-950/80 flex items-center justify-center text-[9px] text-slate-500 font-body">+</span>
+                </div>
+              </article>
+
+              <article class="glass-panel glass-panel-violet rounded-2xl p-4">
+                <div class="flex justify-between items-center mb-2">
+                  <h3 class="font-display text-sm font-semibold text-white">Foro · Deep-Dive</h3>
+                  <span class="text-[9px] font-body uppercase tracking-wider text-slate-500">v0.9</span>
+                </div>
+                <p class="font-body text-[11px] font-normal text-slate-400 mb-3 leading-relaxed">Hilos por misión (Movida Simulator, FAO, Rebel Studio, Tato…). Marcadores de avance visibles solo para equipo extendido.</p>
+                <button type="button" class="cta-green neon-interactive w-full rounded-xl py-2.5 text-[10px]">
+                  Transmitir
+                </button>
+              </article>
+
+              <article class="rounded-2xl border border-oscura-cian/25 bg-slate-950/70 backdrop-blur-lg p-4">
+                <h3 class="font-display text-sm font-semibold text-white mb-2">Próxima transmisión</h3>
+                <p class="font-body text-[11px] font-normal text-slate-400 mb-3 text-oscura-cian/90 leading-relaxed">2026 · Q2 · señal no confirmada</p>
+                <div class="flex gap-2">
+                  <span class="rounded-lg bg-black/50 border border-white/10 px-2 py-1 text-[10px] text-slate-400 font-body">RSVP</span>
+                  <span class="rounded-lg bg-black/50 border border-white/10 px-2 py-1 text-[10px] text-slate-400 font-body">ICAL</span>
+                </div>
+              </article>
+            </div>
+
+            <div class="chat-spacer"></div>
+          </section>
+        </div>
+        
+        <!-- FORMULARIO DE CHAT GLOBAL (Persistente en todas las vistas) -->
+        <div class="absolute bottom-24 left-4 right-4 z-50">
+          <form id="chat-form" class="rounded-xl border border-oscura-purple/30 bg-black/80 backdrop-blur-xl p-2 flex flex-col gap-1.5 shadow-2xl">
+            <div class="flex justify-between items-center px-1">
+              <p class="font-display text-[7px] uppercase tracking-[0.3em] text-oscura-purple/80">Señal Diego // Online</p>
+              <span id="chat-session-id" class="text-[7px] font-mono text-oscura-cian/60">——</span>
+            </div>
+            <div class="flex gap-2 items-center">
+              <div class="flex-1 flex items-center gap-2 rounded-lg bg-white/5 border border-white/10 px-3 py-2 focus-within:border-oscura-cian/50 transition-colors">
+                <span class="text-oscura-cian text-[10px]">></span>
+                <input id="chat-input" type="text" autocomplete="off" placeholder="Escribe tu misión..." class="flex-1 bg-transparent font-body text-slate-200 placeholder:text-slate-600 focus:outline-none text-[11px]" />
+              </div>
+              <button type="submit" class="shrink-0 w-10 h-10 rounded-lg bg-oscura-deep flex items-center justify-center shadow-neon-purple active:scale-90 transition-transform">
+                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Tab Bar -->
+        <nav class="absolute bottom-0 left-0 right-0 z-40 px-2 pb-6 pt-2 bg-gradient-to-t from-oscura-base via-oscura-base/98 to-transparent" aria-label="Navegación principal">
+          <div class="glass-panel rounded-2xl px-0.5 py-1.5 flex justify-between items-stretch gap-0">
+            <button type="button" data-tab="home" aria-selected="true" class="tab-btn neon-interactive flex flex-col items-center gap-0.5 text-oscura-cian min-w-0 flex-1 py-1 rounded-xl hover:bg-white/5">
+              <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+              <span class="text-[7px] font-body font-semibold uppercase tracking-wide truncate max-w-full leading-none">Home</span>
+            </button>
+            <button type="button" data-tab="projects" aria-selected="false" class="tab-btn neon-interactive flex flex-col items-center gap-0.5 text-slate-500 min-w-0 flex-1 py-1 rounded-xl hover:bg-white/5 hover:text-oscura-purple">
+              <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+              <span class="text-[7px] font-body font-semibold uppercase tracking-wide truncate max-w-full leading-none">Portfolio</span>
+            </button>
+            <button type="button" data-tab="vault" aria-selected="false" class="tab-btn neon-interactive flex flex-col items-center gap-0.5 text-slate-500 min-w-0 flex-1 py-1 rounded-xl hover:bg-white/5 hover:text-oscura-cian">
+              <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4"/></svg>
+              <span class="text-[7px] font-body font-semibold uppercase tracking-wide truncate max-w-full leading-none">Vault</span>
+            </button>
+            <button type="button" data-tab="chat" aria-selected="false" class="tab-btn neon-interactive flex flex-col items-center gap-0.5 text-slate-500 min-w-0 flex-1 py-1 rounded-xl hover:bg-white/5 hover:text-oscura-cian">
+              <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
+              <span class="text-[7px] font-body font-semibold uppercase tracking-wide truncate max-w-full leading-none">Chat</span>
+            </button>
+            <button type="button" data-tab="community" aria-selected="false" class="tab-btn neon-interactive flex flex-col items-center gap-0.5 text-slate-500 min-w-0 flex-1 py-1 rounded-xl hover:bg-white/5 hover:text-oscura-purple">
+              <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+              <span class="text-[7px] font-body font-semibold uppercase tracking-wide truncate max-w-full leading-none">Órbita</span>
+            </button>
+          </div>
+        </nav>
+      </div>
+    </div>
+  </div>
+  </div>
+
+  <script>
+    (function () {
+      var TAB_META = {
+        home: { title: 'Oscura Lab', sub: 'Inmersión · protocolo Diego' },
+        projects: { title: 'Deep-Dive', sub: 'Valoración de misiones' },
+        vault: { title: 'Vault', sub: 'Archivo distribuido' },
+        chat: { title: 'LINK::DIEGO', sub: 'Enlace de señal' },
+        community: { title: 'Órbita', sub: 'Universo en expansión' },
+      };
+
+      var panels = document.querySelectorAll('[data-panel]');
+      var tabBtns = document.querySelectorAll('[data-tab]');
+      var titleEl = document.getElementById('screen-title');
+      var subEl = document.getElementById('screen-sub');
+
+function showTab(id) {
+  // 1. Cerramos cualquier detalle de proyecto abierto para evitar que tape otras secciones
+  if (typeof window.oscuraCloseProjectDetail === 'function') {
+    window.oscuraCloseProjectDetail();
+  }
+
+  // 2. Ocultamos todos los paneles y mostramos solo el seleccionado
+  panels.forEach(function (el) {
+    if (el.getAttribute('data-panel') === id) {
+      el.style.display = 'flex'; // Usamos flex para mantener el layout de iOS
+      el.classList.add('is-active');
+    } else {
+      el.style.display = 'none';
+      el.classList.remove('is-active');
+    }
+  });
+
+  // 3. Actualizamos los botones de la Tab Bar
+  tabBtns.forEach(function (btn) {
+    var on = btn.getAttribute('data-tab') === id;
+    btn.setAttribute('aria-selected', on ? 'true' : 'false');
+    // Esto mantiene el cambio de color visual
+    btn.classList.toggle('text-oscura-cian', on);
+    btn.classList.toggle('text-slate-500', !on);
+  });
+
+  // 4. Actualizamos el título de la barra superior
+  var meta = TAB_META[id];
+  if (meta && titleEl && subEl) {
+    titleEl.textContent = meta.title;
+    subEl.textContent = meta.sub;
+  }
+}
+
+      tabBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          showTab(btn.getAttribute('data-tab'));
+        });
+      });
+
+      /* Portfolio · Deep-Dive push (slide) */
+      (function projectDeepDiveNav() {
+        var cover = document.getElementById('project-detail-cover');
+        var scrollEl = document.getElementById('project-detail-scroll');
+        var backBtn = document.getElementById('project-detail-back');
+        var headTitle = document.getElementById('project-detail-head-title');
+        var projectsRoot = document.querySelector('[data-panel="projects"]');
+        if (!cover || !scrollEl || !projectsRoot || typeof ASSETS === 'undefined' || !ASSETS.projects) return;
+
+        function normalized(urls) {
+          if (!Array.isArray(urls)) return [];
+          return urls.filter(function (u) {
+            return typeof u === 'string' && u.trim() !== '';
+          });
+        }
+
+        function expandSlots(urls, minLen) {
+          var out = normalized(urls).map(function (u) {
+            return u.trim();
+          });
+          while (out.length < minLen) out.push('');
+          return out;
+        }
+
+        function mountSlot(el, url, phLabel, imgClass) {
+          oscuraMountUrl(el, url, {
+            placeholderLabel: phLabel,
+            imgClass: imgClass || 'absolute inset-0 w-full h-full object-cover',
+            alt: '',
+          });
+        }
+
+        function renderDetail(projectId) {
+          var p = ASSETS.projects[projectId];
+          if (!p) return;
+
+          if (headTitle) headTitle.textContent = p.title || projectId;
+          scrollEl.replaceChildren();
+
+          var heroWrap = document.createElement('div');
+          heroWrap.className = 'relative h-[min(42vw,220px)] w-full shrink-0 bg-black';
+          var heroSlot = document.createElement('div');
+          heroSlot.className = 'absolute inset-0';
+          heroWrap.appendChild(heroSlot);
+          var heroGrad = document.createElement('div');
+          heroGrad.className =
+            'pointer-events-none absolute inset-0 bg-gradient-to-t from-black via-black/75 to-transparent z-[2]';
+          heroWrap.appendChild(heroGrad);
+
+          // --- NUEVA LÓGICA DE DETECCIÓN DE VIDEO PARA EL DEEP-DIVE ---
+          var heroUrl = oscuraEffectiveHero(p);
+          var isVideo = /\.(mp4|webm|mov)$/i.test(heroUrl);
+
+          if (isVideo) {
+            heroSlot.replaceChildren();
+            var video = document.createElement('video');
+            video.className = 'absolute inset-0 w-full h-full object-cover z-[1]';
+            video.src = heroUrl;
+            video.autoplay = true;
+            video.loop = true;
+            video.muted = true;
+            video.playsInline = true;
+            video.setAttribute('muted', '');
+            video.onerror = function() {
+              mountSlot(heroSlot, '', '[FINAL]');
+            };
+            heroSlot.appendChild(video);
+          } else {
+            mountSlot(heroSlot, heroUrl, '[FINAL]', 'absolute inset-0 w-full h-full object-cover');
+          }
+          // ─────────────────────────────────────────────────────────────
+
+          scrollEl.appendChild(heroWrap);
+
+          var copyBox = document.createElement('div');
+          copyBox.className = 'px-3 pt-4 space-y-4 border-b border-white/[0.06] pb-5';
+          [['Reto', p.reto], ['Expansión', p.expansion], ['Resultado', p.resultado]].forEach(function (pair) {
+            var wrap = document.createElement('div');
+            var ht = document.createElement('h4');
+            ht.className = 'font-display text-[10px] font-bold uppercase tracking-[0.28em] text-oscura-cian';
+            ht.textContent = pair[0];
+            var pt = document.createElement('p');
+            pt.className = 'font-body text-[11px] font-normal text-slate-400 leading-relaxed mt-1.5';
+            pt.textContent = pair[1];
+            wrap.appendChild(ht);
+            wrap.appendChild(pt);
+            copyBox.appendChild(wrap);
+          });
+          scrollEl.appendChild(copyBox);
+
+          function phaseBlock(title, subtitle, inner) {
+            var sec = document.createElement('section');
+            sec.className = 'px-3 pt-5 pb-2 border-t border-oscura-purple/15';
+            var lab = document.createElement('p');
+            lab.className = 'phase-label-strip text-[9px] font-bold uppercase tracking-[0.28em] text-white mb-0.5';
+            lab.textContent = title;
+            var sub = document.createElement('p');
+            sub.className = 'font-body text-[9px] font-normal text-slate-500 uppercase tracking-wider mb-3';
+            sub.textContent = subtitle;
+            sec.appendChild(lab);
+            sec.appendChild(sub);
+            sec.appendChild(inner);
+            return sec;
+          }
+
+          /* A · Génesis */
+          var sketchGrid = document.createElement('div');
+          sketchGrid.className = 'grid grid-cols-2 gap-2';
+          expandSlots(p.sketches, 2).forEach(function (u) {
+            var cell = document.createElement('div');
+            cell.className = 'detail-sketch-cell relative';
+            var slot = document.createElement('div');
+            slot.className = 'absolute inset-0';
+            cell.appendChild(slot);
+            mountSlot(slot, u, '[BOCETO]', 'absolute inset-0 w-full h-full object-cover');
+            sketchGrid.appendChild(cell);
+          });
+          scrollEl.appendChild(
+            phaseBlock('Fase de génesis', 'Bocetarios y concept art', sketchGrid)
+          );
+
+          /* B · Protocolo */
+          var strip = document.createElement('div');
+          strip.className =
+            'detail-process-strip flex gap-3 overflow-x-auto no-scrollbar pb-1 -mx-1 px-1';
+          expandSlots(p.process, 2).forEach(function (u) {
+            var slide = document.createElement('div');
+            slide.className =
+              'relative h-[120px] w-[78%] max-w-[280px] shrink-0 rounded-xl overflow-hidden border border-white/[0.07] bg-black';
+            var slot = document.createElement('div');
+            slot.className = 'absolute inset-0';
+            slide.appendChild(slot);
+            mountSlot(slot, u, '[PROCESO]', 'absolute inset-0 w-full h-full object-cover');
+            strip.appendChild(slide);
+          });
+          scrollEl.appendChild(
+            phaseBlock('Protocolo de construcción', 'Work in progress · wireframes / bloques 3D', strip)
+          );
+
+          /* C · Despliegue */
+          var finalStack = document.createElement('div');
+          finalStack.className = 'flex flex-col gap-3';
+          var finals = normalized(p.final);
+          var finalSlots = finals.length === 0 ? expandSlots([], 2) : finals;
+          finalSlots.forEach(function (u) {
+            var row = document.createElement('div');
+            row.className =
+              'relative w-full min-h-[140px] rounded-xl overflow-hidden border border-oscura-cian/20 bg-black';
+            var slot = document.createElement('div');
+            slot.className = 'absolute inset-0';
+            row.appendChild(slot);
+            mountSlot(slot, u, '[FINAL]', 'absolute inset-0 w-full h-full object-cover');
+            finalStack.appendChild(row);
+          });
+          scrollEl.appendChild(
+            phaseBlock('Despliegue final', 'Experiencia terminada · alta resolución', finalStack)
+          );
+
+          var actions = document.createElement('div');
+          actions.className = 'px-3 pt-5 pb-10 flex flex-col gap-2';
+          var b1 = document.createElement('button');
+          b1.type = 'button';
+          b1.className = 'cta-green neon-interactive w-full rounded-xl py-3 text-[9px]';
+          b1.textContent = 'Ver en AR';
+          var b2 = document.createElement('button');
+          b2.type = 'button';
+          b2.className = 'cta-green neon-interactive w-full rounded-xl py-3 text-[9px]';
+          b2.textContent = 'Descargar biblia de producción';
+          actions.appendChild(b1);
+          actions.appendChild(b2);
+          scrollEl.appendChild(actions);
+
+          scrollEl.scrollTop = 0;
+        }
+
+        function openDetail(projectId) {
+          renderDetail(projectId);
+          cover.removeAttribute('hidden');
+          cover.setAttribute('aria-hidden', 'false');
+          window.requestAnimationFrame(function () {
+            window.requestAnimationFrame(function () {
+              cover.classList.add('is-open');
+            });
+          });
+        }
+
+        function closeDetail() {
+          if (cover.hasAttribute('hidden')) return;
+          cover.classList.remove('is-open');
+          cover.addEventListener(
+            'transitionend',
+            function onEnd(e) {
+              if (e.propertyName !== 'transform') return;
+              cover.setAttribute('hidden', '');
+              cover.setAttribute('aria-hidden', 'true');
+            },
+            { once: true }
+          );
+        }
+
+        window.oscuraCloseProjectDetail = closeDetail;
+
+        projectsRoot.addEventListener('click', function (e) {
+          var card = e.target.closest('[data-project]');
+          if (!card) return;
+          var pid = card.getAttribute('data-project');
+          if (pid) openDetail(pid);
+        });
+
+        projectsRoot.addEventListener('keydown', function (e) {
+          if (e.key !== 'Enter' && e.key !== ' ') return;
+          var card = e.target.closest('[data-project]');
+          if (!card || e.target !== card) return;
+          e.preventDefault();
+          var pid = card.getAttribute('data-project');
+          if (pid) openDetail(pid);
+        });
+
+        if (backBtn) {
+          backBtn.addEventListener('click', function () {
+            closeDetail();
+          });
+        }
+      })();
+
+      /* Reloj */
+      var clockEl = document.getElementById('live-clock');
+      function tick() {
+        if (!clockEl) return;
+        var d = new Date();
+        clockEl.textContent = d.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+      }
+      tick();
+      setInterval(tick, 1000);
+
+      /* Chat terminal */
+      var feed = document.getElementById('terminal-feed');
+      var form = document.getElementById('chat-form');
+      var input = document.getElementById('chat-input');
+      var sess = document.getElementById('chat-session-id');
+
+      function randHex(len) {
+        var s = '';
+        var chars = '0123456789abcdef';
+        for (var i = 0; i < len; i++) s += chars[Math.floor(Math.random() * chars.length)];
+        return s;
+      }
+      if (sess) sess.textContent = randHex(4) + ':' + randHex(4);
+
+      function line(kind, html) {
+        var wrap = document.createElement('div');
+        wrap.className = 'terminal-line font-body font-normal';
+        if (kind === 'sys') {
+          wrap.innerHTML = '<span class="text-slate-600">//</span> <span class="text-slate-500">' + html + '</span>';
+        } else if (kind === 'diego') {
+          wrap.innerHTML =
+            '<div class="border-l-2 border-oscura-purple pl-2">' +
+            '<span class="text-oscura-purple font-semibold">diego@oscura</span>' +
+            '<span class="text-slate-600">:</span> ' +
+            '<span class="text-slate-200">' + html + '</span></div>';
+        } else {
+          wrap.innerHTML =
+            '<span class="text-oscura-cian">guest</span><span class="text-slate-600">:</span> ' +
+            '<span class="text-slate-300">' + html + '</span>';
+        }
+        feed.appendChild(wrap);
+        feed.scrollTop = feed.scrollHeight;
+      }
+
+      function diegoReply(text) {
+        var t = (text || '').toLowerCase();
+        if (/movida|fao|rebel|tato|proyecto|avance|brief|misión|mision/.test(t)) {
+          return 'Las misiones tienen ritmo propio: Movida Simulator y FAO en superficie visible; Rebel Studio y Tato en capas de archivo y activación. Para lectura exacta, transmita código de misión o hito nominal.';
+        }
+        if (/precio|cotiz|costo|presupuesto/.test(t)) {
+          return 'El valor no se cotiza en público: se diseña. Transmita alcance, tiempo y riesgo; devolveré un mapa de entregables sin adornos.';
+        }
+        if (/hola|buenas|hey|hi/.test(t)) {
+          return 'La cortesía es señal débil pero válida. Estado: en línea. ¿Qué problema cultural intentas volver legible?';
+        }
+        if (/qui[eé]n|diego|equipo/.test(t)) {
+          return 'Soy el interfaz que traduce caos en sistema. No prometo comodidad; prometo claridad cuando el ruido sea estratégico.';
+        }
+        return 'Recibido. La respuesta completa queda en pausa hasta que definas intención y restricción. Sé específico: audiencia, medio, tiempo.';
+      }
+
+      if (feed) {
+        line('sys', 'handshake_ok · canal diego · modo=B2B_enigmático');
+        line('diego', 'Canal abierto. Transmita su visión con precisión institucional: contexto, restricción y resultado esperado. Diego procesa señal, no ruido.');
+      }
+
+      if (form && input && feed) {
+        form.addEventListener('submit', function (e) {
+          e.preventDefault();
+          var msg = input.value.trim();
+          if (!msg) return;
+          line('user', escapeHtml(msg));
+          input.value = '';
+          window.setTimeout(function () {
+            line('diego', escapeHtml(diegoReply(msg)));
+          }, 420 + Math.random() * 380);
+        });
+      }
+
+      function escapeHtml(s) {
+        return String(s)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+    })();
+  </script>
+</body>
+</html>
